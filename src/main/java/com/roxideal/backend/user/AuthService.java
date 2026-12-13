@@ -48,6 +48,12 @@ public class AuthService {
         return authResult(user.get(), ttl);
     }
 
+    public UserDto me(String email) {
+        return repository.findByEmail(email)
+                .map(UserDto::from)
+                .orElseThrow(() -> new BadCredentialsException("User no longer exists"));
+    }
+
     private AuthResult authResult(User user, Duration ttl) {
         Instant now = Instant.now();
         JwtClaimsSet claims = JwtClaimsSet.builder()
