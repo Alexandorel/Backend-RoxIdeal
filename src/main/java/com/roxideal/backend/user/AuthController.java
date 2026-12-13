@@ -61,6 +61,13 @@ public class AuthController {
         return withCookie(HttpStatus.OK, service.login(request, WEB_TTL));
     }
 
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout() {
+        return ResponseEntity.noContent()
+                .header(HttpHeaders.SET_COOKIE, AuthCookie.clear().toString())
+                .build();
+    }
+
     private ResponseEntity<UserDto> withCookie(HttpStatus status, AuthResult result) {
         return ResponseEntity.status(status)
                 .header(HttpHeaders.SET_COOKIE, AuthCookie.create(result.token(), WEB_TTL).toString())
