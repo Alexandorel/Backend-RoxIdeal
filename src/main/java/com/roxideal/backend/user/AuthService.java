@@ -1,5 +1,6 @@
 package com.roxideal.backend.user;
 
+import com.roxideal.backend.JwtConfig;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
@@ -62,7 +63,7 @@ public class AuthService {
     private AuthResult authResult(User user, Duration ttl) {
         Instant now = Instant.now();
         JwtClaimsSet claims = JwtClaimsSet.builder()
-                .issuer("roxideal")
+                .issuer(JwtConfig.ISSUER)
                 .issuedAt(now)
                 .expiresAt(now.plus(ttl))
                 .subject(user.getEmail())
