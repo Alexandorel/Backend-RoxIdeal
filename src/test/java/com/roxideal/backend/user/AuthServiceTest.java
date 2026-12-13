@@ -133,4 +133,19 @@ class AuthServiceTest {
         Jwt jwt = jwtDecoder.decode(response.token());
         assertEquals(Duration.ofHours(2), Duration.between(jwt.getIssuedAt(), jwt.getExpiresAt()));
     }
+
+    @Test
+    void me_existingUser_returnsDto() {
+        User user = new User("Ana", "Pop", "ana@mail.com", "0700", "hash", Role.CUSTOMER);
+        when(repository.findByEmail("ana@mail.com")).thenReturn(Optional.of(user));
+
+        assertEquals(new UserDto("Ana", "Pop", "ana@mail.com", Role.CUSTOMER), service.me("ana@mail.com"));
+    }
+
+    @Test
+    void me_deletedUser_throws() {
+        when(repository.findByEmail("sters@mail.com")).thenReturn(Optional.empty());
+
+        assertThrows(BadCredentialsException.class, () -> service.me("sters@mail.com"));
+    }
 }
