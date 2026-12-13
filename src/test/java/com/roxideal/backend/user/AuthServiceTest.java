@@ -43,7 +43,7 @@ class AuthServiceTest {
         JwtConfig config = new JwtConfig();
         KeyPair keyPair = config.rsaKeyPair();
         jwtDecoder = config.jwtDecoder(keyPair);
-        service = new AuthService(repository, passwordEncoder, config.jwtEncoder(keyPair));
+        service = new AuthService(repository, passwordEncoder, config.jwtEncoder(keyPair), new LoginAttempts());
     }
 
     @Test
