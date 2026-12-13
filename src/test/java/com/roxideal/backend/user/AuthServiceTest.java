@@ -135,6 +135,20 @@ class AuthServiceTest {
     }
 
     @Test
+    void login_afterFiveFailures_blocksEvenCorrectPassword() {
+        User user = new User("Ana", "Pop", "ana@mail.com", "0700",
+                passwordEncoder.encode("parola123"), Role.CUSTOMER);
+        when(repository.findByEmail("ana@mail.com")).thenReturn(Optional.of(user));
+        for (int i = 0; i < 5; i++) {
+            assertThrows(BadCredentialsException.class,
+                    () -> service.login(new LoginRequest("ana@mail.com", "gresit"), TTL));
+        }
+
+        assertThrows(TooManyLoginAttemptsException.class,
+                () -> service.login(new LoginRequest("ana@mail.com", "parola123"), TTL));
+    }
+
+    @Test
     void me_existingUser_returnsDto() {
         User user = new User("Ana", "Pop", "ana@mail.com", "0700", "hash", Role.CUSTOMER);
         when(repository.findByEmail("ana@mail.com")).thenReturn(Optional.of(user));
