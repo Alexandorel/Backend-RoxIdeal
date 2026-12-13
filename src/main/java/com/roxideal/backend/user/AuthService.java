@@ -1,5 +1,6 @@
 package com.roxideal.backend.user;
 
+import com.roxideal.backend.JwtConfig;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
@@ -19,12 +20,15 @@ public class AuthService {
     private final UserRepository repository;
     private final PasswordEncoder passwordEncoder;
     private final JwtEncoder jwtEncoder;
+    private final LoginAttempts loginAttempts;
     private final String dummyHash;
 
-    public AuthService(UserRepository repository, PasswordEncoder passwordEncoder, JwtEncoder jwtEncoder) {
+    public AuthService(UserRepository repository, PasswordEncoder passwordEncoder, JwtEncoder jwtEncoder,
+                       LoginAttempts loginAttempts) {
         this.repository = repository;
         this.passwordEncoder = passwordEncoder;
         this.jwtEncoder = jwtEncoder;
+        this.loginAttempts = loginAttempts;
         this.dummyHash = passwordEncoder.encode(UUID.randomUUID().toString());
     }
 
@@ -39,19 +43,27 @@ public class AuthService {
     }
 
     public AuthResult login(LoginRequest request, Duration ttl) {
+        loginAttempts.attempt(request.email());
         Optional<User> user = repository.findByEmail(request.email());
         String hash = user.map(User::getPassword).orElse(dummyHash);
         boolean passwordMatches = passwordEncoder.matches(request.password(), hash);
         if (user.isEmpty() || !passwordMatches) {
             throw new BadCredentialsException("Invalid email or password");
         }
+        loginAttempts.reset(request.email());
         return authResult(user.get(), ttl);
+    }
+
+    public UserDto me(String email) {
+        return repository.findByEmail(email)
+                .map(UserDto::from)
+                .orElseThrow(() -> new BadCredentialsException("User no longer exists"));
     }
 
     private AuthResult authResult(User user, Duration ttl) {
         Instant now = Instant.now();
         JwtClaimsSet claims = JwtClaimsSet.builder()
-                .issuer("roxideal")
+                .issuer(JwtConfig.ISSUER)
                 .issuedAt(now)
                 .expiresAt(now.plus(ttl))
                 .subject(user.getEmail())

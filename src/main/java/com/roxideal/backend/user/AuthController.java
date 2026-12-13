@@ -4,6 +4,8 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -38,6 +40,11 @@ public class AuthController {
         return new TokenResponse(service.login(request, ANDROID_TTL).token());
     }
 
+    @GetMapping("/me")
+    public UserDto me(@AuthenticationPrincipal Jwt jwt) {
+        return service.me(jwt.getSubject());
+    }
+
     @GetMapping("/csrf")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void csrf(CsrfToken token) {
@@ -52,6 +59,13 @@ public class AuthController {
     @PostMapping("/web/login")
     public ResponseEntity<UserDto> webLogin(@Valid @RequestBody LoginRequest request) {
         return withCookie(HttpStatus.OK, service.login(request, WEB_TTL));
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout() {
+        return ResponseEntity.noContent()
+                .header(HttpHeaders.SET_COOKIE, AuthCookie.clear().toString())
+                .build();
     }
 
     private ResponseEntity<UserDto> withCookie(HttpStatus status, AuthResult result) {
