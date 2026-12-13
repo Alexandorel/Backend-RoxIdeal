@@ -1,0 +1,149 @@
+package com.roxideal.backend;
+
+import com.roxideal.backend.user.AuthService;
+import com.roxideal.backend.user.LoginRequest;
+import com.roxideal.backend.user.Role;
+import com.roxideal.backend.user.User;
+import com.roxideal.backend.user.UserRepository;
+import jakarta.servlet.http.Cookie;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Duration;
+
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.cookie;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+// Whole app on the real Postgres; @Transactional rolls back the test user after each test
+@SpringBootTest
+@AutoConfigureMockMvc
+@Transactional
+class SecurityConfigTest {
+
+    static final String EMAIL = "securitate@test.local";
+    static final String PASSWORD = "parola123";
+    static final String MISSING_PRODUCT = "/api/products/999999";
+
+    @Autowired
+    MockMvc mockMvc;
+
+    @Autowired
+    UserRepository userRepository;
+
+    @Autowired
+    PasswordEncoder passwordEncoder;
+
+    @Autowired
+    AuthService authService;
+
+    @BeforeEach
+    void createAdmin() {
+        userRepository.save(new User("Test", "Securitate", EMAIL, "0700000000",
+                passwordEncoder.encode(PASSWORD), Role.ADMIN));
+    }
+
+    String token() {
+        return authService.login(new LoginRequest(EMAIL, PASSWORD), Duration.ofHours(1)).token();
+    }
+
+    Cookie authCookie() {
+        return new Cookie("access_token", token());
+    }
+
+    static String loginJson(String email, String password) {
+        return "{\"email\":\"%s\",\"password\":\"%s\"}".formatted(email, password);
+    }
+
+    @Test
+    void webLogin_setsSecureCookie_andNoTokenInBody() throws Exception {
+        mockMvc.perform(post("/api/auth/web/login").with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content(loginJson(EMAIL, PASSWORD)))
+                .andExpect(status().isOk())
+                .andExpect(cookie().httpOnly("access_token", true))
+                .andExpect(cookie().secure("access_token", true))
+                .andExpect(cookie().sameSite("access_token", "Strict"))
+                .andExpect(cookie().path("access_token", "/api"))
+                .andExpect(jsonPath("$.email").value(EMAIL))
+                .andExpect(jsonPath("$.token").doesNotExist());
+    }
+
+    @Test
+    void webLogin_withoutCsrf_isForbidden() throws Exception {
+        mockMvc.perform(post("/api/auth/web/login")
+                        .contentType(MediaType.APPLICATION_JSON).content(loginJson(EMAIL, PASSWORD)))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void cookieRequest_withoutCsrf_isForbidden() throws Exception {
+        mockMvc.perform(delete(MISSING_PRODUCT).cookie(authCookie()))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void cookieRequest_withCsrf_passesSecurity() throws Exception {
+        mockMvc.perform(delete(MISSING_PRODUCT).cookie(authCookie()).with(csrf()))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void bearerRequest_withoutCsrf_passesSecurity() throws Exception {
+        mockMvc.perform(delete(MISSING_PRODUCT).header(HttpHeaders.AUTHORIZATION, "Bearer " + token()))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void me_withoutToken_isUnauthorized() throws Exception {
+        mockMvc.perform(get("/api/auth/me"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void me_withCookie_returnsUser() throws Exception {
+        mockMvc.perform(get("/api/auth/me").cookie(authCookie()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value(EMAIL))
+                .andExpect(jsonPath("$.role").value("ADMIN"));
+    }
+
+    @Test
+    void invalidCookie_isUnauthorized_andCleared() throws Exception {
+        mockMvc.perform(get("/api/auth/me").cookie(new Cookie("access_token", "abc.def.ghi")))
+                .andExpect(status().isUnauthorized())
+                .andExpect(cookie().maxAge("access_token", 0));
+    }
+
+    @Test
+    void logout_clearsCookie() throws Exception {
+        mockMvc.perform(post("/api/auth/logout").cookie(authCookie()).with(csrf()))
+                .andExpect(status().isNoContent())
+                .andExpect(cookie().maxAge("access_token", 0));
+    }
+
+    @Test
+    void sixthLoginAttempt_isTooManyRequests() throws Exception {
+        String body = loginJson("blocat@test.local", "gresit123");
+        for (int i = 0; i < 5; i++) {
+            mockMvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON).content(body))
+                    .andExpect(status().isUnauthorized());
+        }
+
+        mockMvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(header().exists(HttpHeaders.RETRY_AFTER));
+    }
+}
