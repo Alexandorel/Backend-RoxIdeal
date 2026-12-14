@@ -23,6 +23,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.cookie;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -132,6 +133,26 @@ class SecurityConfigTest {
         mockMvc.perform(post("/api/auth/logout").cookie(authCookie()).with(csrf()))
                 .andExpect(status().isNoContent())
                 .andExpect(cookie().maxAge("access_token", 0));
+    }
+
+    @Test
+    void cart_withoutToken_isUnauthorized() throws Exception {
+        mockMvc.perform(get("/api/cart"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void cart_withCookie_returnsEmptyCart() throws Exception {
+        mockMvc.perform(get("/api/cart").cookie(authCookie()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.count").value(0));
+    }
+
+    @Test
+    void cartChange_withCookie_withoutCsrf_isForbidden() throws Exception {
+        mockMvc.perform(put("/api/cart/items/999999").cookie(authCookie())
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"quantity\":1}"))
+                .andExpect(status().isForbidden());
     }
 
     @Test
