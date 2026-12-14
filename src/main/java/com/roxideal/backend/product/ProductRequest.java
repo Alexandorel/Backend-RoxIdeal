@@ -12,7 +12,7 @@ import java.util.List;
 public record ProductRequest(
         @NotBlank String name,
         String description,
-        @Positive BigDecimal price,
+        @NotNull @Positive BigDecimal price,
         @PositiveOrZero int stock,
         String imageUrl,
         @NotNull Unit unit,
