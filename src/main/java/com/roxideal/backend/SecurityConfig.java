@@ -29,6 +29,12 @@ public class SecurityConfig {
 
     private static final Set<String> SAFE_METHODS = Set.of("GET", "HEAD", "OPTIONS", "TRACE");
 
+    private final AuthCookie authCookie;
+
+    public SecurityConfig(AuthCookie authCookie) {
+        this.authCookie = authCookie;
+    }
+
     @Bean
     SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
@@ -88,7 +94,7 @@ public class SecurityConfig {
         AuthenticationEntryPoint standard = new BearerTokenAuthenticationEntryPoint();
         return (request, response, exception) -> {
             if (WebUtils.getCookie(request, AuthCookie.NAME) != null) {
-                response.addHeader(HttpHeaders.SET_COOKIE, AuthCookie.clear().toString());
+                response.addHeader(HttpHeaders.SET_COOKIE, authCookie.clear().toString());
             }
             standard.commence(request, response, exception);
         };
