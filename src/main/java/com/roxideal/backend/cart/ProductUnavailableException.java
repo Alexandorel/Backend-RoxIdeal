@@ -10,6 +10,11 @@ public class ProductUnavailableException extends RuntimeException {
         return new ProductUnavailableException("Stoc insuficient: sunt disponibile doar " + available + " bucăți");
     }
 
+    public static ProductUnavailableException insufficientStock(String product, int available) {
+        return new ProductUnavailableException(
+                "Stoc insuficient pentru " + product + ": sunt disponibile doar " + available + " bucăți");
+    }
+
     public static ProductUnavailableException noPrice() {
         return new ProductUnavailableException("Produsul nu are încă un preț");
     }

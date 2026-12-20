@@ -33,7 +33,7 @@ public class OrderItem {
     @JoinColumn(name = "product_id", foreignKey = @ForeignKey(name = "fk_order_items_product"))
     private Product product;
 
-    // copie din momentul comenzii: rămâne corectă dacă produsul se scumpește, e redenumit sau șters
+    // snapshot at order time
     @Column(name = "product_name", nullable = false)
     private String productName;
 
