@@ -1,0 +1,124 @@
+# RoxIdeal — ce mai e de implementat
+
+Listă de lucru pentru backend (`Backend-RoxIdeal`) și web (`RoxIdeal 2`).
+Bifează `[x]` când un punct e gata. Etichete: **[backend]**, **[web]**, **[android]**, **[decizie]** (trebuie hotărât înainte de cod).
+
+Ultima actualizare: 2026-12-20 (după analiza comparativă cu Dedeman și Hornbach).
+
+---
+
+## ✅ Gata
+
+- [x] Catalog: listă, căutare, filtre, detalii produs, CRUD admin
+- [x] Autentificare sigură: cookie HttpOnly + CSRF (web), token Bearer (Android), `/me`, logout, limită la login, validare `iss`
+- [x] Login + register pe web (design nou)
+- [x] Coș: backend + web (buton pe produs și pe card, pagină `/cos`, mini-coș în dreapta)
+- [x] Cookie fără `Secure` doar pe profilul `dev` (Safari pe localhost)
+
+---
+
+## 0. Imediat
+
+- [x] PR `dev` → `main` cu coșul (PR #13)
+- [ ] Fix-ul Safari (`2b751b6`) e doar pe `dev`: intră în `main` la următorul PR
+
+---
+
+## 1. Comenzi (Faza 5) — 🔴 esențial
+
+- [x] **[decizie]** Comandă fără cont? → **Acum doar cu cont (A)**; comanda fără cont (B) mai târziu, vezi secțiunea 7
+- [ ] **[backend]** Pachet `order`: `Order`, `OrderItem` (prețul copiat în comandă la plasare), `OrderStatus`
+- [ ] **[backend]** Migrare Flyway pentru `orders` + `order_items`
+- [ ] **[backend]** `placeFromCart` într-o tranzacție: scade stocul, golește coșul, anulează tot la stoc insuficient
+- [ ] **[backend]** Endpoint-uri: plasare comandă, „comenzile mele”, detalii comandă
+- [ ] **[backend]** Teste: service (stoc insuficient → rollback) + securitate
+- [ ] **[web]** Pagina de finalizare: date de livrare, buton „Finalizează comanda” în `/cos`
+- [ ] **[web]** Pagina „Comenzile mele” + confirmarea comenzii
+
+## 2. Livrare și plată — 🔴 esențial
+
+- [ ] **[decizie]** Pragul de livrare gratuită (topbar-ul are încă `[PRAG]`), costul livrării, termenul estimat
+- [ ] **[backend]** Cost livrare calculat pe server, inclus în totalul comenzii
+- [ ] **[backend]** Plata ramburs (`OrderStatus` pregătit pentru plata cu card mai târziu)
+- [ ] **[backend] [web]** Date de facturare pe firmă (CUI, denumire, adresă), opțional la comandă
+- [ ] **[decizie]** Ridicare din showroom/depozit? (Hornbach oferă ridicare din magazin)
+
+## 3. Calculator de necesar — 🟠 poziționarea site-ului
+
+> Site-ul îl promite deja în 3 locuri (filtre, „Calculezi necesarul” pe prima pagină, secțiunea San Marco), dar nu există.
+
+- [ ] **[android]** Verifică dacă `RoxIdeal---Calcul-Mobil` are deja logica de calcul (de refolosit)
+- [ ] **[web]** Calculator pe pagina produsului: m² perete → bucăți/pachete, cu rezervă pentru tăieturi (ex. +10%)
+- [ ] **[web]** Buton „Adaugă în coș cantitatea calculată”
+- [ ] **[backend] [web]** Vânzare pe pachet/m²: afișare „1 cutie = X m²” (câmpul `coverage` există deja)
+- [ ] **[web]** Consum de vopsea/tencuială San Marco după suprafață
+
+## 4. Pagini legale și link-uri moarte — 🔴 obligatoriu legal în România
+
+- [ ] **[web]** Termeni și condiții
+- [ ] **[web]** Politica de retur (drept de retragere 14 zile)
+- [ ] **[web]** Politica de confidențialitate (GDPR)
+- [ ] **[web]** Banner de cookie-uri
+- [ ] **[web]** Link-uri ANPC (SAL) și SOL
+- [ ] **[web]** Pagina „Livrare și retur”
+- [ ] **[web]** Pagina „Contact” (acum `#contact`)
+- [ ] **[web]** Formularul de newsletter: funcțional sau scos (acum doar reîncarcă pagina)
+
+## 5. Poze reale — 🔴 esențial
+
+- [ ] **[decizie]** Unde se țin pozele: în proiect (`static/`), pe disc sau într-un serviciu extern
+- [ ] **[backend]** Upload poze pentru admin; galerie (mai multe poze per produs)
+- [ ] **[web]** Afișare poze pe card și galerie pe pagina produsului (câmpul `imageUrl` există, dar nu e folosit)
+
+## 6. Alegere rapidă a materialelor — 🟠
+
+- [ ] **[backend] [web]** Comandă de mostre (riflaje, tencuieli decorative)
+- [ ] **[backend] [web]** „Îți mai trebuie”: produse recomandate împreună (adeziv, profile, clipsuri, grund)
+- [ ] **[backend] [web]** Fișe tehnice și ghiduri de montaj în PDF, legate de produs (San Marco are fișe în română)
+- [ ] **[backend] [web]** Filtre de nișă: material (lemn, MDF, PVC, acustic), cameră (baie/umed), dimensiuni, interval de preț
+- [ ] **[decizie]** Ce înseamnă „La comandă” (stoc 0): butonul rămâne activ cu eroare, sau dezactivat cu „Stoc epuizat”?
+
+## 7. Încredere și conversie — 🟡
+
+- [ ] **[web]** Galeria „Proiecte realizate” (Roxid Montaje); acum link mort
+- [ ] **[backend] [web]** Formular „Cere consultanță” / ofertă de montaj
+- [ ] **[backend] [web]** Recenzii la produse (doar de la cumpărători reali)
+- [ ] **[backend] [web]** Resetare parolă („Am uitat parola”), cu email
+- [ ] **[backend] [web]** Cont client: adrese salvate, date de facturare salvate
+- [ ] **[backend] [web]** Comandă fără cont (varianta B): coș de vizitator în browser, `orders.user_id` devine opțional + email de contact
+
+## 8. Restanțe Lab 2 (facultate, prin REST)
+
+- [ ] **[backend]** `@Transactional(readOnly = true)` pe clasa de service
+- [ ] **[backend]** `createdAt` + `@PrePersist` (migrare nouă)
+- [ ] **[backend]** `@OneToMany(mappedBy)` în `Category`
+- [ ] **[backend]** `@Query` + proiecție: categorii cu numărul de produse
+- [ ] **[backend]** `@Size` / `@Digits` + mesaje în română în `ProductRequest`
+- [ ] **[backend]** Experimente 8.1 (LazyInitializationException) și 8.2 (validate la câmp redenumit)
+- [ ] Branch `feature/lab2-catalog` + PR
+
+## 9. Teste și curățenie
+
+- [ ] **[backend]** `CategoryServiceTest` (duplicat la create/update, delete cu produse)
+- [ ] **[backend]** `ProductServiceTest`
+- [ ] **[backend]** Test: CUSTOMER → 403 la ștergere produs
+- [ ] **[backend]** Handler `HttpMessageNotReadableException` → 400 curat (acum stack trace la enum invalid)
+- [ ] **[backend]** Date reale în catalog în locul celor placeholder (`[PREȚ]`, `[NR]`)
+- [ ] **[backend]** Opțional: `NOT NULL` pe `unit` / `category_id` + index pe `products.category_id`
+- [ ] **[web]** Demo CSRF: pagină „atacator” (pasul E din planul de securitate)
+
+## 10. Mai târziu — 🟢
+
+- [ ] **[web]** SEO: URL-uri cu nume (`/produs/riflaj-stejar-alb`), titlu/descriere per pagină, sitemap
+- [ ] **[backend] [web]** Panou de administrare pe web (produse, stoc, comenzi)
+- [ ] **[backend]** Plata cu cardul (Faza 6)
+- [ ] **[backend] [web]** Coduri de reducere / promoții
+- [ ] **[web]** Comparare produse
+
+## 11. Deploy / producție
+
+- [ ] **[backend]** Chei RSA fixe din variabile de mediu (acum login-ul se pierde la fiecare repornire)
+- [ ] HTTPS (obligatoriu: cookie-ul e `Secure` în afara profilului `dev`)
+- [ ] Profilul `dev` NU se activează în producție (ar porni `UserSeeder` cu parola `Parola123`)
+- [ ] CSP, devtools oprite, reverse proxy same-origin
+- [ ] **[backend]** Revocare JWT (denylist sau refresh token), amânată
