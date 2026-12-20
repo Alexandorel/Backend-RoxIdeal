@@ -27,11 +27,12 @@ Ultima actualizare: 2026-12-20 (după analiza comparativă cu Dedeman și Hornba
 ## 1. Comenzi (Faza 5) — 🔴 esențial
 
 - [x] **[decizie]** Comandă fără cont? → **Acum doar cu cont (A)**; comanda fără cont (B) mai târziu, vezi secțiunea 7
-- [ ] **[backend]** Pachet `order`: `Order`, `OrderItem` (prețul copiat în comandă la plasare), `OrderStatus`
-- [ ] **[backend]** Migrare Flyway pentru `orders` + `order_items`
-- [ ] **[backend]** `placeFromCart` într-o tranzacție: scade stocul, golește coșul, anulează tot la stoc insuficient
+- [x] **[backend]** Pachet `order`: `Order`, `OrderItem` (prețul copiat în comandă la plasare), `OrderStatus`
+- [x] **[backend]** Migrare Flyway pentru `orders` + `order_items`
+- [x] **[backend]** `placeFromCart` într-o tranzacție: scade stocul, golește coșul, anulează tot la stoc insuficient
 - [ ] **[backend]** Endpoint-uri: plasare comandă, „comenzile mele”, detalii comandă
-- [ ] **[backend]** Teste: service (stoc insuficient → rollback) + securitate
+- [x] **[backend]** Teste service (`OrderServiceTest`)
+- [ ] **[backend]** Teste securitate pe endpoint-uri + demo rollback cu curl
 - [ ] **[web]** Pagina de finalizare: date de livrare, buton „Finalizează comanda” în `/cos`
 - [ ] **[web]** Pagina „Comenzile mele” + confirmarea comenzii
 
