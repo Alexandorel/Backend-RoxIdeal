@@ -122,7 +122,8 @@ Ultima actualizare: 2026-12-20 (după analiza comparativă cu Dedeman și Hornba
 - [x] **[web]** Panou de administrare `/admin`: layout propriu, dashboard stoc, produse (listă, adăugare, modificare, ștergere) (2026-12-29)
 - [ ] **[backend] [web]** Admin: comenzi (listă, status, anulare cu stoc pus la loc) + carduri comenzi în dashboard
 - [ ] **[backend] [web]** Admin: ascundere produs în loc de ștergere (V8, coloana `active`)
-- [ ] **[web]** Admin: categorii
+- [x] **[backend] [web]** Admin: categorii (`/admin/categorii`, mesaje în română în `CategoryRequest`)
+- [ ] **[web]** Admin: sugestii de brand în formularul de produs (`<datalist>`), contra „San Marco” / „SanMarco”
 - [x] **[backend] [web]** Categorii după tip, brandul = producătorul (V8); filtru de brand în catalog (2026-12-29)
 - [ ] **[client]** Producătorii reali pentru riflaje și accesorii (9 produse fără brand; se completează din admin)
 - [ ] **[backend]** Plata cu cardul (Faza 6)

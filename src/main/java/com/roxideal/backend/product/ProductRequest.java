@@ -41,8 +41,7 @@ public record ProductRequest(
         @Size(max = 255, message = "Codul poate avea maxim 255 de caractere")
         String sku,
 
-        @Size(max = 255, message = "Brandul poate avea maxim 255 de caractere")
-        String brand,
+        Long brandId,
 
         @Size(max = 255, message = "Specificația scurtă poate avea maxim 255 de caractere")
         String spec,

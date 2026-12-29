@@ -1,5 +1,6 @@
 package com.roxideal.backend.product;
 
+import com.roxideal.backend.brand.Brand;
 import com.roxideal.backend.category.Category;
 import com.roxideal.backend.finish.Finish;
 import jakarta.persistence.CollectionTable;
@@ -53,7 +54,9 @@ public class Product {
     @Column(nullable = false, unique = true)
     private String sku;
 
-    private String brand;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "brand_id", foreignKey = @ForeignKey(name = "fk_products_brand"))
+    private Brand brand;
 
     private String spec;
 
@@ -82,14 +85,14 @@ public class Product {
     }
 
     public Product(String name, String description, BigDecimal price, int stock, String imageUrl,
-                   Unit unit, Category category, String sku, String brand, String spec, Finish finish,
+                   Unit unit, Category category, String sku, Brand brand, String spec, Finish finish,
                    String tag, BigDecimal coverage, String care, String swatch, List<ProductSpec> specs) {
         update(name, description, price, stock, imageUrl, unit, category,
                 sku, brand, spec, finish, tag, coverage, care, swatch, specs);
     }
 
     public void update(String name, String description, BigDecimal price, int stock, String imageUrl,
-                       Unit unit, Category category, String sku, String brand, String spec, Finish finish,
+                       Unit unit, Category category, String sku, Brand brand, String spec, Finish finish,
                        String tag, BigDecimal coverage, String care, String swatch, List<ProductSpec> specs) {
         this.name = name;
         this.description = description;
@@ -148,7 +151,7 @@ public class Product {
         return sku;
     }
 
-    public String getBrand() {
+    public Brand getBrand() {
         return brand;
     }
 

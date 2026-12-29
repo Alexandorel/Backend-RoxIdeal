@@ -1,5 +1,8 @@
 package com.roxideal.backend.product;
 
+import com.roxideal.backend.brand.Brand;
+import com.roxideal.backend.brand.BrandNotFoundException;
+import com.roxideal.backend.brand.BrandRepository;
 import com.roxideal.backend.category.Category;
 import com.roxideal.backend.category.CategoryNotFoundException;
 import com.roxideal.backend.category.CategoryRepository;
@@ -18,12 +21,14 @@ public class ProductService {
     private final ProductRepository repository;
     private final CategoryRepository categoryRepository;
     private final FinishRepository finishRepository;
+    private final BrandRepository brandRepository;
 
     public ProductService(ProductRepository repository, CategoryRepository categoryRepository,
-                          FinishRepository finishRepository) {
+                          FinishRepository finishRepository, BrandRepository brandRepository) {
         this.repository = repository;
         this.categoryRepository = categoryRepository;
         this.finishRepository = finishRepository;
+        this.brandRepository = brandRepository;
     }
 
     public List<ProductDto> search(Long categoryId, String q, boolean inStock) {
@@ -45,7 +50,7 @@ public class ProductService {
                 request.name(), request.description(), request.price(),
                 request.stock(), request.imageUrl(),
                 request.unit(), findCategory(request.categoryId()),
-                request.sku(), request.brand(), request.spec(), findFinish(request.finishId()),
+                request.sku(), findBrand(request.brandId()), request.spec(), findFinish(request.finishId()),
                 request.tag(), request.coverage(), request.care(), request.swatch(), request.specs());
         return ProductDto.from(repository.save(product));
     }
@@ -60,7 +65,7 @@ public class ProductService {
         product.update(request.name(), request.description(), request.price(),
                 request.stock(), request.imageUrl(),
                 request.unit(), findCategory(request.categoryId()),
-                request.sku(), request.brand(), request.spec(), findFinish(request.finishId()),
+                request.sku(), findBrand(request.brandId()), request.spec(), findFinish(request.finishId()),
                 request.tag(), request.coverage(), request.care(), request.swatch(), request.specs());
         return ProductDto.from(product);
     }
@@ -83,5 +88,13 @@ public class ProductService {
         }
         return finishRepository.findById(id)
                 .orElseThrow(() -> new FinishNotFoundException(id));
+    }
+
+    private Brand findBrand(Long id) {
+        if (id == null) {
+            return null;
+        }
+        return brandRepository.findById(id)
+                .orElseThrow(() -> new BrandNotFoundException(id));
     }
 }
