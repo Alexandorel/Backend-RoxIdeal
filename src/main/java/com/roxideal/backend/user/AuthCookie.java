@@ -1,27 +1,34 @@
 package com.roxideal.backend.user;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseCookie;
+import org.springframework.stereotype.Component;
 
 import java.time.Duration;
 
-public final class AuthCookie {
+@Component
+public class AuthCookie {
 
     public static final String NAME = "access_token";
 
-    private AuthCookie() {
+    private final boolean secure;
+
+    // false only in application-dev.properties: Safari doesn t seend secure cookies to localhost
+    public AuthCookie(@Value("${app.cookie.secure:true}") boolean secure) {
+        this.secure = secure;
     }
 
-    public static ResponseCookie create(String token, Duration maxAge) {
+    public ResponseCookie create(String token, Duration maxAge) {
         return ResponseCookie.from(NAME, token)
                 .httpOnly(true)
-                .secure(true)
+                .secure(secure)
                 .sameSite("Strict")
                 .path("/api")
                 .maxAge(maxAge)
                 .build();
     }
 
-    public static ResponseCookie clear() {
+    public ResponseCookie clear() {
         return create("", Duration.ZERO);
     }
 }

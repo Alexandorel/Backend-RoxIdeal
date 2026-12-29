@@ -24,9 +24,11 @@ public class AuthController {
     private static final Duration WEB_TTL = Duration.ofHours(2);
 
     private final AuthService service;
+    private final AuthCookie authCookie;
 
-    public AuthController(AuthService service) {
+    public AuthController(AuthService service, AuthCookie authCookie) {
         this.service = service;
+        this.authCookie = authCookie;
     }
 
     @PostMapping("/register")
@@ -64,13 +66,13 @@ public class AuthController {
     @PostMapping("/logout")
     public ResponseEntity<Void> logout() {
         return ResponseEntity.noContent()
-                .header(HttpHeaders.SET_COOKIE, AuthCookie.clear().toString())
+                .header(HttpHeaders.SET_COOKIE, authCookie.clear().toString())
                 .build();
     }
 
     private ResponseEntity<UserDto> withCookie(HttpStatus status, AuthResult result) {
         return ResponseEntity.status(status)
-                .header(HttpHeaders.SET_COOKIE, AuthCookie.create(result.token(), WEB_TTL).toString())
+                .header(HttpHeaders.SET_COOKIE, authCookie.create(result.token(), WEB_TTL).toString())
                 .body(result.user());
     }
 }
