@@ -30,11 +30,11 @@ Ultima actualizare: 2026-12-20 (după analiza comparativă cu Dedeman și Hornba
 - [x] **[backend]** Pachet `order`: `Order`, `OrderItem` (prețul copiat în comandă la plasare), `OrderStatus`
 - [x] **[backend]** Migrare Flyway pentru `orders` + `order_items`
 - [x] **[backend]** `placeFromCart` într-o tranzacție: scade stocul, golește coșul, anulează tot la stoc insuficient
-- [ ] **[backend]** Endpoint-uri: plasare comandă, „comenzile mele”, detalii comandă
+- [x] **[backend]** Endpoint-uri: plasare comandă, „comenzile mele”, detalii comandă
 - [x] **[backend]** Teste service (`OrderServiceTest`)
-- [ ] **[backend]** Teste securitate pe endpoint-uri + demo rollback cu curl
-- [ ] **[web]** Pagina de finalizare: date de livrare, buton „Finalizează comanda” în `/cos`
-- [ ] **[web]** Pagina „Comenzile mele” + confirmarea comenzii
+- [x] **[backend]** Teste securitate pe endpoint-uri + demo rollback cu curl
+- [x] **[web]** Pagina de finalizare: date de livrare, buton „Finalizează comanda” în `/cos`
+- [x] **[web]** Pagina „Comenzile mele” + confirmarea comenzii
 
 ## 2. Livrare și plată — 🔴 esențial
 
@@ -105,6 +105,7 @@ Ultima actualizare: 2026-12-20 (după analiza comparativă cu Dedeman și Hornba
 - [ ] **[backend]** Test: CUSTOMER → 403 la ștergere produs
 - [ ] **[backend]** Handler `HttpMessageNotReadableException` → 400 curat (acum stack trace la enum invalid)
 - [ ] **[backend]** Date reale în catalog în locul celor placeholder (`[PREȚ]`, `[NR]`)
+- [ ] **[backend]** Formatul telefonului într-o constantă comună (`RegisterRequest`, `PlaceOrderRequest`, `ChangePhoneRequest`)
 - [ ] **[backend]** Opțional: `NOT NULL` pe `unit` / `category_id` + index pe `products.category_id`
 - [ ] **[web]** Demo CSRF: pagină „atacator” (pasul E din planul de securitate)
 
