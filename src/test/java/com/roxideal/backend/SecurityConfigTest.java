@@ -214,6 +214,39 @@ class SecurityConfigTest {
     }
 
     @Test
+    void account_withoutToken_isUnauthorized() throws Exception {
+        mockMvc.perform(put("/api/account/phone").with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"phone\":\"0722123456\"}"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void accountChange_withCookie_withoutCsrf_isForbidden() throws Exception {
+        mockMvc.perform(put("/api/account/phone").cookie(authCookie())
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"phone\":\"0722123456\"}"))
+                .andExpect(status().isForbidden());
+    }
+
+    // 400, not 401: a wrong password must not log the web user out
+    @Test
+    void changePassword_wrongCurrent_isBadRequest() throws Exception {
+        mockMvc.perform(put("/api/account/password").cookie(authCookie()).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"currentPassword\":\"gresit123\",\"newPassword\":\"parolaNoua1\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.currentPassword").exists());
+    }
+
+    @Test
+    void changeEmail_clearsCookie() throws Exception {
+        mockMvc.perform(put("/api/account/email").cookie(authCookie()).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"currentPassword\":\"%s\",\"email\":\"nou-securitate@test.local\"}".formatted(PASSWORD)))
+                .andExpect(status().isNoContent())
+                .andExpect(cookie().maxAge("access_token", 0));
+    }
+
+    @Test
     void sixthLoginAttempt_isTooManyRequests() throws Exception {
         String body = loginJson("blocat@test.local", "gresit123");
         for (int i = 0; i < 5; i++) {
