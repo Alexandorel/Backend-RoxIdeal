@@ -1,7 +1,9 @@
 package com.roxideal.backend;
 
 import com.roxideal.backend.cart.ProductUnavailableException;
+import com.roxideal.backend.brand.BrandInUseException;
 import com.roxideal.backend.brand.BrandNotFoundException;
+import com.roxideal.backend.brand.DuplicateBrandException;
 import com.roxideal.backend.category.CategoryInUseException;
 import com.roxideal.backend.category.CategoryNotFoundException;
 import com.roxideal.backend.category.DuplicateCategoryException;
@@ -53,6 +55,16 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(BrandNotFoundException.class)
     public ProblemDetail handleBrandNotFound(BrandNotFoundException ex) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+    }
+
+    @ExceptionHandler(DuplicateBrandException.class)
+    public ProblemDetail handleDuplicateBrand(DuplicateBrandException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
+    @ExceptionHandler(BrandInUseException.class)
+    public ProblemDetail handleBrandInUse(BrandInUseException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
     }
 
     @ExceptionHandler(FinishNotFoundException.class)
