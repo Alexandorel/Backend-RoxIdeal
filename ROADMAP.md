@@ -100,7 +100,7 @@ Ultima actualizare: 2026-12-20 (după analiza comparativă cu Dedeman și Hornba
 - [ ] **[backend]** `createdAt` + `@PrePersist` (migrare nouă)
 - [ ] **[backend]** `@OneToMany(mappedBy)` în `Category`
 - [ ] **[backend]** `@Query` + proiecție: categorii cu numărul de produse
-- [ ] **[backend]** `@Size` / `@Digits` + mesaje în română în `ProductRequest`
+- [x] **[backend]** `@Size` / `@Digits` + mesaje în română în `ProductRequest` (+ `ProductRequestTest`)
 - [ ] **[backend]** Experimente 8.1 (LazyInitializationException) și 8.2 (validate la câmp redenumit)
 - [ ] Branch `feature/lab2-catalog` + PR
 
@@ -119,7 +119,12 @@ Ultima actualizare: 2026-12-20 (după analiza comparativă cu Dedeman și Hornba
 ## 10. Mai târziu — 🟢
 
 - [ ] **[web]** SEO: URL-uri cu nume (`/produs/riflaj-stejar-alb`), titlu/descriere per pagină, sitemap
-- [ ] **[backend] [web]** Panou de administrare pe web (produse, stoc, comenzi)
+- [x] **[web]** Panou de administrare `/admin`: layout propriu, dashboard stoc, produse (listă, adăugare, modificare, ștergere) (2026-12-29)
+- [ ] **[backend] [web]** Admin: comenzi (listă, status, anulare cu stoc pus la loc) + carduri comenzi în dashboard
+- [ ] **[backend] [web]** Admin: ascundere produs în loc de ștergere (V8, coloana `active`)
+- [ ] **[web]** Admin: categorii
+- [x] **[backend] [web]** Categorii după tip, brandul = producătorul (V8); filtru de brand în catalog (2026-12-29)
+- [ ] **[client]** Producătorii reali pentru riflaje și accesorii (9 produse fără brand; se completează din admin)
 - [ ] **[backend]** Plata cu cardul (Faza 6)
 - [ ] **[backend] [web]** Coduri de reducere / promoții
 - [ ] **[web]** Comparare produse
