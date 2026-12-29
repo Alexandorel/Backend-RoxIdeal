@@ -54,6 +54,20 @@ public class OrderService {
         return OrderDto.from(order);
     }
 
+    @Transactional(readOnly = true)
+    public List<OrderDto> findMine(String email) {
+        return repository.findByUserIdOrderByCreatedAtDesc(user(email).getId()).stream()
+                .map(OrderDto::from)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public OrderDto findMine(String email, Long id) {
+        return repository.findByIdAndUserId(id, user(email).getId())
+                .map(OrderDto::from)
+                .orElseThrow(() -> new OrderNotFoundException(id));
+    }
+
     private User user(String email) {
         return userRepository.findByEmail(email)
                 .orElseThrow(() -> new BadCredentialsException("User no longer exists"));
