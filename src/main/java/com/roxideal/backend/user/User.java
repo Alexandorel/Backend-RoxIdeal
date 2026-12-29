@@ -82,4 +82,17 @@ public class User {
     public Role getRole() {
         return role;
     }
+
+    public void changeEmail(String email) {
+        this.email = email;
+    }
+
+    public void changePhone(String phone) {
+        this.phone = phone;
+    }
+
+    // BCrypt hash, never the plain password
+    public void changePassword(String passwordHash) {
+        this.password = passwordHash;
+    }
 }
