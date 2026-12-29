@@ -105,6 +105,7 @@ Ultima actualizare: 2026-12-20 (după analiza comparativă cu Dedeman și Hornba
 - [ ] **[backend]** Test: CUSTOMER → 403 la ștergere produs
 - [ ] **[backend]** Handler `HttpMessageNotReadableException` → 400 curat (acum stack trace la enum invalid)
 - [ ] **[backend]** Date reale în catalog în locul celor placeholder (`[PREȚ]`, `[NR]`)
+- [ ] **[backend]** Formatul telefonului într-o constantă comună (`RegisterRequest`, `PlaceOrderRequest`, `ChangePhoneRequest`)
 - [ ] **[backend]** Opțional: `NOT NULL` pe `unit` / `category_id` + index pe `products.category_id`
 - [ ] **[web]** Demo CSRF: pagină „atacator” (pasul E din planul de securitate)
 
