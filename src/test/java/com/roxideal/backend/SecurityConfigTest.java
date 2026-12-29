@@ -71,6 +71,14 @@ class SecurityConfigTest {
         return new Cookie("access_token", token());
     }
 
+    // the default test user is ADMIN; this one checks what customers can't do
+    String customerToken() {
+        String email = "client-securitate@test.local";
+        userRepository.save(new User("Test", "Client", email, "0700000001",
+                passwordEncoder.encode(PASSWORD), Role.CUSTOMER));
+        return authService.login(new LoginRequest(email, PASSWORD), Duration.ofHours(1)).token();
+    }
+
     static String loginJson(String email, String password) {
         return "{\"email\":\"%s\",\"password\":\"%s\"}".formatted(email, password);
     }
@@ -244,6 +252,36 @@ class SecurityConfigTest {
                         .content("{\"currentPassword\":\"%s\",\"email\":\"nou-securitate@test.local\"}".formatted(PASSWORD)))
                 .andExpect(status().isNoContent())
                 .andExpect(cookie().maxAge("access_token", 0));
+    }
+
+    static final String BRAND_JSON = "{\"name\":\"Brand test\",\"slug\":\"brand-test\"}";
+
+    @Test
+    void brands_withoutToken_isPublic() throws Exception {
+        mockMvc.perform(get("/api/brands"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void createBrand_withoutToken_isUnauthorized() throws Exception {
+        mockMvc.perform(post("/api/brands").with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content(BRAND_JSON))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void createBrand_asCustomer_isForbidden() throws Exception {
+        mockMvc.perform(post("/api/brands").header(HttpHeaders.AUTHORIZATION, "Bearer " + customerToken())
+                        .contentType(MediaType.APPLICATION_JSON).content(BRAND_JSON))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void createBrand_asAdmin_isCreated() throws Exception {
+        mockMvc.perform(post("/api/brands").header(HttpHeaders.AUTHORIZATION, "Bearer " + token())
+                        .contentType(MediaType.APPLICATION_JSON).content(BRAND_JSON))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.slug").value("brand-test"));
     }
 
     @Test
