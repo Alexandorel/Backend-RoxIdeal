@@ -6,6 +6,7 @@ import com.roxideal.backend.category.CategoryNotFoundException;
 import com.roxideal.backend.category.DuplicateCategoryException;
 import com.roxideal.backend.finish.FinishNotFoundException;
 import com.roxideal.backend.order.EmptyCartException;
+import com.roxideal.backend.order.OrderNotFoundException;
 import com.roxideal.backend.product.DuplicateSkuException;
 import com.roxideal.backend.product.ProductNotFoundException;
 import com.roxideal.backend.user.DuplicateEmailException;
@@ -41,6 +42,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(FinishNotFoundException.class)
     public ProblemDetail handleFinishNotFound(FinishNotFoundException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+    }
+
+    @ExceptionHandler(OrderNotFoundException.class)
+    public ProblemDetail handleOrderNotFound(OrderNotFoundException ex) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
     }
 
