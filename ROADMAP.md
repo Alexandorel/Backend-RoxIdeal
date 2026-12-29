@@ -48,7 +48,10 @@ Ultima actualizare: 2026-12-20 (după analiza comparativă cu Dedeman și Hornba
 
 > Site-ul îl promite deja în 3 locuri (filtre, „Calculezi necesarul” pe prima pagină, secțiunea San Marco), dar nu există.
 
-- [ ] **[android]** Verifică dacă `RoxIdeal---Calcul-Mobil` are deja logica de calcul (de refolosit)
+- [x] **[decizie]** 2026-12-29: **amânat** — de discutat cu clientul. Plan pregătit: întâi riflaje (doar web, `coverage` există), vopsele/tencuieli după datele de consum din fișele San Marco
+- [x] **[web]** Până atunci: scoate sau reformulează cele 3 promisiuni de pe site (2026-12-29: reformulate; scoase și promisiunile card/ramburs/OP)
+
+- [x] **[android]** Verifică dacă `RoxIdeal---Calcul-Mobil` are deja logica de calcul → nu are
 - [ ] **[web]** Calculator pe pagina produsului: m² perete → bucăți/pachete, cu rezervă pentru tăieturi (ex. +10%)
 - [ ] **[web]** Buton „Adaugă în coș cantitatea calculată”
 - [ ] **[backend] [web]** Vânzare pe pachet/m²: afișare „1 cutie = X m²” (câmpul `coverage` există deja)
@@ -82,9 +85,12 @@ Ultima actualizare: 2026-12-20 (după analiza comparativă cu Dedeman și Hornba
 ## 7. Încredere și conversie — 🟡
 
 - [ ] **[web]** Galeria „Proiecte realizate” (Roxid Montaje); acum link mort
-- [ ] **[backend] [web]** Formular „Cere consultanță” / ofertă de montaj
+- [x] **[web]** „Cere consultanță” → WhatsApp cu mesaj pregătit (`src/contact.js`)
+- [ ] **[backend] [web]** Formular de ofertă de montaj (salvat pe server), dacă WhatsApp nu ajunge
 - [ ] **[backend] [web]** Recenzii la produse (doar de la cumpărători reali)
 - [ ] **[backend] [web]** Resetare parolă („Am uitat parola”), cu email
+- [x] **[backend] [web]** „Contul meu” (`/cont`) + „Setări siguranță” (`/cont/siguranta`): schimbare email, parolă, telefon
+- [ ] **[backend]** Email de confirmare la schimbarea emailului (după ce există trimitere de emailuri)
 - [ ] **[backend] [web]** Cont client: adrese salvate, date de facturare salvate
 - [ ] **[backend] [web]** Comandă fără cont (varianta B): coș de vizitator în browser, `orders.user_id` devine opțional + email de contact
 
@@ -105,6 +111,7 @@ Ultima actualizare: 2026-12-20 (după analiza comparativă cu Dedeman și Hornba
 - [ ] **[backend]** Test: CUSTOMER → 403 la ștergere produs
 - [ ] **[backend]** Handler `HttpMessageNotReadableException` → 400 curat (acum stack trace la enum invalid)
 - [ ] **[backend]** Date reale în catalog în locul celor placeholder (`[PREȚ]`, `[NR]`)
+- [ ] **[web]** Componenta `Field` într-un fișier comun (copiată în `Register`, `Checkout`, `Security`)
 - [ ] **[backend]** Formatul telefonului într-o constantă comună (`RegisterRequest`, `PlaceOrderRequest`, `ChangePhoneRequest`)
 - [ ] **[backend]** Opțional: `NOT NULL` pe `unit` / `category_id` + index pe `products.category_id`
 - [ ] **[web]** Demo CSRF: pagină „atacator” (pasul E din planul de securitate)
