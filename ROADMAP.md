@@ -30,11 +30,11 @@ Ultima actualizare: 2026-12-20 (după analiza comparativă cu Dedeman și Hornba
 - [x] **[backend]** Pachet `order`: `Order`, `OrderItem` (prețul copiat în comandă la plasare), `OrderStatus`
 - [x] **[backend]** Migrare Flyway pentru `orders` + `order_items`
 - [x] **[backend]** `placeFromCart` într-o tranzacție: scade stocul, golește coșul, anulează tot la stoc insuficient
-- [ ] **[backend]** Endpoint-uri: plasare comandă, „comenzile mele”, detalii comandă
+- [x] **[backend]** Endpoint-uri: plasare comandă, „comenzile mele”, detalii comandă
 - [x] **[backend]** Teste service (`OrderServiceTest`)
-- [ ] **[backend]** Teste securitate pe endpoint-uri + demo rollback cu curl
-- [ ] **[web]** Pagina de finalizare: date de livrare, buton „Finalizează comanda” în `/cos`
-- [ ] **[web]** Pagina „Comenzile mele” + confirmarea comenzii
+- [x] **[backend]** Teste securitate pe endpoint-uri + demo rollback cu curl
+- [x] **[web]** Pagina de finalizare: date de livrare, buton „Finalizează comanda” în `/cos`
+- [x] **[web]** Pagina „Comenzile mele” + confirmarea comenzii
 
 ## 2. Livrare și plată — 🔴 esențial
 

@@ -12,7 +12,7 @@ import java.util.List;
 // Test accounts, created only with the "dev" profile — never on the real server
 @Component
 @Profile("dev")
-public class UserSeeder implements CommandLineRunner {
+public class    UserSeeder implements CommandLineRunner {
 
     private static final Logger log = LoggerFactory.getLogger(UserSeeder.class);
 

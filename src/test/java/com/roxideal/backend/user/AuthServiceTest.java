@@ -153,7 +153,7 @@ class AuthServiceTest {
         User user = new User("Ana", "Pop", "ana@mail.com", "0700", "hash", Role.CUSTOMER);
         when(repository.findByEmail("ana@mail.com")).thenReturn(Optional.of(user));
 
-        assertEquals(new UserDto("Ana", "Pop", "ana@mail.com", Role.CUSTOMER), service.me("ana@mail.com"));
+        assertEquals(new UserDto("Ana", "Pop", "ana@mail.com", "0700", Role.CUSTOMER), service.me("ana@mail.com"));
     }
 
     @Test
