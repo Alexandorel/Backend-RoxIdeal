@@ -1,5 +1,8 @@
 package com.roxideal.backend;
 
+import com.roxideal.backend.order.DeliveryDetails;
+import com.roxideal.backend.order.Order;
+import com.roxideal.backend.order.OrderRepository;
 import com.roxideal.backend.user.AuthService;
 import com.roxideal.backend.user.LoginRequest;
 import com.roxideal.backend.user.Role;
@@ -50,6 +53,9 @@ class SecurityConfigTest {
 
     @Autowired
     AuthService authService;
+
+    @Autowired
+    OrderRepository orderRepository;
 
     @BeforeEach
     void createAdmin() {
@@ -153,6 +159,58 @@ class SecurityConfigTest {
         mockMvc.perform(put("/api/cart/items/999999").cookie(authCookie())
                         .contentType(MediaType.APPLICATION_JSON).content("{\"quantity\":1}"))
                 .andExpect(status().isForbidden());
+    }
+
+    static final String DELIVERY_JSON = """
+            {"fullName":"Ion Popescu","phone":"0722123456","county":"Cluj",
+             "city":"Cluj-Napoca","address":"Str. Exemplu 1","postalCode":"","notes":""}""";
+
+    @Test
+    void orders_withoutToken_isUnauthorized() throws Exception {
+        mockMvc.perform(get("/api/orders"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void placeOrder_withCookie_withoutCsrf_isForbidden() throws Exception {
+        mockMvc.perform(post("/api/orders").cookie(authCookie())
+                        .contentType(MediaType.APPLICATION_JSON).content(DELIVERY_JSON))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void placeOrder_invalidDelivery_isBadRequest() throws Exception {
+        String body = DELIVERY_JSON.replace("0722123456", "123").replace("Str. Exemplu 1", "");
+        mockMvc.perform(post("/api/orders").cookie(authCookie()).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.phone").exists())
+                .andExpect(jsonPath("$.errors.address").exists());
+    }
+
+    @Test
+    void placeOrder_emptyCart_isConflict() throws Exception {
+        mockMvc.perform(post("/api/orders").cookie(authCookie()).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content(DELIVERY_JSON))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    void orders_withCookie_returnsEmptyList() throws Exception {
+        mockMvc.perform(get("/api/orders").cookie(authCookie()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
+    void otherUsersOrder_isNotFound() throws Exception {
+        User other = userRepository.save(new User("Alt", "Client", "alt@test.local", "0700000001",
+                passwordEncoder.encode(PASSWORD), Role.CUSTOMER));
+        Order order = orderRepository.save(new Order(other, new DeliveryDetails(
+                "Alt Client", "0700000001", "Iasi", "Iasi", "Str. Alta 2", null, null)));
+
+        mockMvc.perform(get("/api/orders/" + order.getId()).cookie(authCookie()))
+                .andExpect(status().isNotFound());
     }
 
     @Test
