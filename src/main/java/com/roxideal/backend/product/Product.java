@@ -115,6 +115,10 @@ public class Product {
         }
     }
 
+    public void changeImage(String imageUrl) {
+        this.imageUrl = imageUrl;
+    }
+
     public Long getId() {
         return id;
     }
