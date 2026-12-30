@@ -15,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
@@ -25,6 +26,7 @@ import java.time.Duration;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.cookie;
@@ -295,5 +297,25 @@ class SecurityConfigTest {
         mockMvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isTooManyRequests())
                 .andExpect(header().exists(HttpHeaders.RETRY_AFTER));
+    }
+
+    @Test
+    void productImage_asCustomer_isForbidden() throws Exception {
+        mockMvc.perform(multipart(HttpMethod.PUT, MISSING_PRODUCT + "/image").file("file", new byte[]{1})
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + customerToken()))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void productImage_asAdmin_missingProduct_isNotFound() throws Exception {
+        mockMvc.perform(multipart(HttpMethod.PUT, MISSING_PRODUCT + "/image").file("file", new byte[]{1})
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token()))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void uploads_withoutToken_isPublic() throws Exception {
+        mockMvc.perform(get("/uploads/missing.jpg"))
+                .andExpect(status().isNotFound());
     }
 }
