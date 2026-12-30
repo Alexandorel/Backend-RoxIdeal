@@ -8,6 +8,7 @@ import com.roxideal.backend.category.CategoryInUseException;
 import com.roxideal.backend.category.CategoryNotFoundException;
 import com.roxideal.backend.category.DuplicateCategoryException;
 import com.roxideal.backend.finish.FinishNotFoundException;
+import com.roxideal.backend.image.InvalidImageException;
 import com.roxideal.backend.order.EmptyCartException;
 import com.roxideal.backend.order.OrderNotFoundException;
 import com.roxideal.backend.product.DuplicateSkuException;
@@ -85,6 +86,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(DuplicateSkuException.class)
     public ProblemDetail handleDuplicateSku(DuplicateSkuException ex) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
+    @ExceptionHandler(InvalidImageException.class)
+    public ProblemDetail handleInvalidImage(InvalidImageException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
     }
 
     @ExceptionHandler(CategoryInUseException.class)
