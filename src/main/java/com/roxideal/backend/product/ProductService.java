@@ -9,9 +9,11 @@ import com.roxideal.backend.category.CategoryRepository;
 import com.roxideal.backend.finish.Finish;
 import com.roxideal.backend.finish.FinishNotFoundException;
 import com.roxideal.backend.finish.FinishRepository;
+import com.roxideal.backend.image.ImageStorage;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -22,13 +24,16 @@ public class ProductService {
     private final CategoryRepository categoryRepository;
     private final FinishRepository finishRepository;
     private final BrandRepository brandRepository;
+    private final ImageStorage imageStorage;
 
     public ProductService(ProductRepository repository, CategoryRepository categoryRepository,
-                          FinishRepository finishRepository, BrandRepository brandRepository) {
+                          FinishRepository finishRepository, BrandRepository brandRepository,
+                          ImageStorage imageStorage) {
         this.repository = repository;
         this.categoryRepository = categoryRepository;
         this.finishRepository = finishRepository;
         this.brandRepository = brandRepository;
+        this.imageStorage = imageStorage;
     }
 
     public List<ProductDto> search(Long categoryId, String q, boolean inStock) {
@@ -71,10 +76,31 @@ public class ProductService {
     }
 
     public void delete(Long id) {
-        if (!repository.existsById(id)) {
-            throw new ProductNotFoundException(id);
-        }
-        repository.deleteById(id);
+        Product product = repository.findById(id)
+                .orElseThrow(() -> new ProductNotFoundException(id));
+        repository.delete(product);
+        imageStorage.delete(product.getImageUrl());
+    }
+
+    // the old file is deleted before the commit;
+    @Transactional
+    public ProductDto changeImage(Long id, MultipartFile file) {
+        Product product = repository.findById(id)
+                .orElseThrow(() -> new ProductNotFoundException(id));
+        String old = product.getImageUrl();
+        product.changeImage(imageStorage.store(file));
+        imageStorage.delete(old);
+        return ProductDto.from(product);
+    }
+
+    @Transactional
+    public ProductDto removeImage(Long id) {
+        Product product = repository.findById(id)
+                .orElseThrow(() -> new ProductNotFoundException(id));
+        String old = product.getImageUrl();
+        product.changeImage(null);
+        imageStorage.delete(old);
+        return ProductDto.from(product);
     }
 
     private Category findCategory(Long id) {
