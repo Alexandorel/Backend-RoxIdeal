@@ -318,4 +318,22 @@ class SecurityConfigTest {
         mockMvc.perform(get("/uploads/missing.jpg"))
                 .andExpect(status().isNotFound());
     }
+
+    @Test
+    void adminOrders_withoutToken_isUnauthorized() throws Exception {
+        mockMvc.perform(get("/api/admin/orders"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void adminOrders_asCustomer_isForbidden() throws Exception {
+        mockMvc.perform(get("/api/admin/orders").header(HttpHeaders.AUTHORIZATION, "Bearer " + customerToken()))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void adminOrders_asAdmin_isOk() throws Exception {
+        mockMvc.perform(get("/api/admin/orders").header(HttpHeaders.AUTHORIZATION, "Bearer " + token()))
+                .andExpect(status().isOk());
+    }
 }
