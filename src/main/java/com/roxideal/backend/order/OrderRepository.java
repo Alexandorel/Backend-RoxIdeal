@@ -1,7 +1,9 @@
 package com.roxideal.backend.order;
 
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -22,4 +24,9 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     @EntityGraph(attributePaths = {"items", "user"})
     @Query("select o from Order o where (:status is null or o.status = :status) order by o.createdAt desc")
     List<Order> search(@Param("status") OrderStatus status);
+
+    // row lock: a double click can't cancel twice and return the stock twice
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select o from Order o where o.id = :id")
+    Optional<Order> findForUpdate(@Param("id") Long id);
 }
