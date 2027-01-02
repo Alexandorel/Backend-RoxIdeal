@@ -3,6 +3,7 @@ package com.roxideal.backend;
 import com.roxideal.backend.order.DeliveryDetails;
 import com.roxideal.backend.order.Order;
 import com.roxideal.backend.order.OrderRepository;
+import com.roxideal.backend.order.PaymentMethod;
 import com.roxideal.backend.user.AuthService;
 import com.roxideal.backend.user.LoginRequest;
 import com.roxideal.backend.user.Role;
@@ -217,7 +218,8 @@ class SecurityConfigTest {
         User other = userRepository.save(new User("Alt", "Client", "alt@test.local", "0700000001",
                 passwordEncoder.encode(PASSWORD), Role.CUSTOMER));
         Order order = orderRepository.save(new Order(other, new DeliveryDetails(
-                "Alt Client", "0700000001", "Iasi", "Iasi", "Str. Alta 2", null, null)));
+                "Alt Client", "0700000001", "Iasi", "Iasi", "Str. Alta 2", null, null),
+                PaymentMethod.CASH_ON_DELIVERY));
 
         mockMvc.perform(get("/api/orders/" + order.getId()).cookie(authCookie()))
                 .andExpect(status().isNotFound());

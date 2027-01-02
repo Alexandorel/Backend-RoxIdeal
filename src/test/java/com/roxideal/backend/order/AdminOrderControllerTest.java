@@ -65,7 +65,7 @@ class AdminOrderControllerTest {
         User customer = userRepository.save(new User("Test", "Comenzi", "comenzi@test.local", "0700000002",
                 "hash", Role.CUSTOMER));
         order = new Order(customer, new DeliveryDetails("Test Comenzi", "0722123456", "Cluj", "Cluj-Napoca",
-                "Str. Test 1", null, null));
+                "Str. Test 1", null, null), PaymentMethod.CASH_ON_DELIVERY);
         order.addItem(product, 3);
         orderRepository.saveAndFlush(order);
     }

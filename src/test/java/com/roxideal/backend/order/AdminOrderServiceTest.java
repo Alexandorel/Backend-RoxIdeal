@@ -45,7 +45,7 @@ class AdminOrderServiceTest {
     void setUp() {
         User user = new User("Ana", "Pop", "ana@mail.com", "0700000000", "hash", Role.CUSTOMER);
         order = new Order(user, new DeliveryDetails("Ana Pop", "0722123456", "Cluj", "Cluj-Napoca",
-                "Str. Lalelelor 5", null, null));
+                "Str. Lalelelor 5", null, null), PaymentMethod.CASH_ON_DELIVERY);
         Product panel = product(1L, "Riflaj stejar", new BigDecimal("45.00"), 10);
         Product glue = product(2L, "Adeziv montaj", new BigDecimal("30.00"), 5);
         order.addItem(panel, 2);
