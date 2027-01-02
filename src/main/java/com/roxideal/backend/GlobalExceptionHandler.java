@@ -10,6 +10,7 @@ import com.roxideal.backend.category.DuplicateCategoryException;
 import com.roxideal.backend.finish.FinishNotFoundException;
 import com.roxideal.backend.image.InvalidImageException;
 import com.roxideal.backend.order.EmptyCartException;
+import com.roxideal.backend.order.InvalidStatusChangeException;
 import com.roxideal.backend.order.OrderNotFoundException;
 import com.roxideal.backend.product.DuplicateSkuException;
 import com.roxideal.backend.product.ProductNotFoundException;
@@ -65,6 +66,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(BrandInUseException.class)
     public ProblemDetail handleBrandInUse(BrandInUseException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
+    @ExceptionHandler(InvalidStatusChangeException.class)
+    public ProblemDetail handleInvalidStatusChange(InvalidStatusChangeException ex) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
     }
 
