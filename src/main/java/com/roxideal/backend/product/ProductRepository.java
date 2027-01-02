@@ -1,7 +1,12 @@
 package com.roxideal.backend.product;
 
+import com.roxideal.backend.brand.Brand;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -9,7 +14,7 @@ import org.springframework.data.repository.query.Param;
 import java.util.List;
 import java.util.Optional;
 
-public interface ProductRepository extends JpaRepository<Product, Long> {
+public interface ProductRepository extends JpaRepository<Product, Long>, JpaSpecificationExecutor<Product> {
 
     @EntityGraph(attributePaths = {"category", "finish", "brand", "specs"})
     @Query("""
@@ -25,6 +30,18 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
     @EntityGraph(attributePaths = {"category", "finish", "brand", "specs"})
     Optional<Product> findById(Long id);
+
+    // catalog page: category, finish and brand in the same query, specs in one extra query (@BatchSize)
+    @EntityGraph(attributePaths = {"category", "finish", "brand"})
+    Page<Product> findAll(Specification<Product> spec, Pageable pageable);
+
+    // products per category, for the filter panel
+    @Query("select new com.roxideal.backend.product.CategoryCount(c.slug, count(p)) from Product p join p.category c group by c.slug")
+    List<CategoryCount> countByCategory();
+
+    // brands that have at least one product
+    @Query("select distinct b from Product p join p.brand b order by b.name")
+    List<Brand> findBrandsInUse();
 
     boolean existsByCategoryId(Long categoryId);
 
