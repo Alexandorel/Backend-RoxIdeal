@@ -11,7 +11,7 @@ import java.util.Optional;
 
 public interface ProductRepository extends JpaRepository<Product, Long> {
 
-    @EntityGraph(attributePaths = {"category", "finish", "specs"})
+    @EntityGraph(attributePaths = {"category", "finish", "brand", "specs"})
     @Query("""
             select p from Product p
             where (:categoryId is null or p.category.id = :categoryId)
@@ -23,10 +23,12 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
                          @Param("q") String q,
                          @Param("inStock") boolean inStock);
 
-    @EntityGraph(attributePaths = {"category", "finish", "specs"})
+    @EntityGraph(attributePaths = {"category", "finish", "brand", "specs"})
     Optional<Product> findById(Long id);
 
     boolean existsByCategoryId(Long categoryId);
+
+    boolean existsByBrandId(Long brandId);
 
     boolean existsBySku(String sku);
 
@@ -34,4 +36,8 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     @Modifying
     @Query("update Product p set p.stock = p.stock - :quantity where p.id = :id and p.stock >= :quantity")
     int decreaseStock(@Param("id") Long id, @Param("quantity") int quantity);
+
+    @Modifying
+    @Query("update Product p set p.stock = p.stock + :quantity where p.id = :id")
+    int increaseStock(@Param("id") Long id, @Param("quantity") int quantity);
 }

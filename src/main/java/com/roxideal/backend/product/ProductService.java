@@ -1,14 +1,19 @@
 package com.roxideal.backend.product;
 
+import com.roxideal.backend.brand.Brand;
+import com.roxideal.backend.brand.BrandNotFoundException;
+import com.roxideal.backend.brand.BrandRepository;
 import com.roxideal.backend.category.Category;
 import com.roxideal.backend.category.CategoryNotFoundException;
 import com.roxideal.backend.category.CategoryRepository;
 import com.roxideal.backend.finish.Finish;
 import com.roxideal.backend.finish.FinishNotFoundException;
 import com.roxideal.backend.finish.FinishRepository;
+import com.roxideal.backend.image.ImageStorage;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -18,12 +23,17 @@ public class ProductService {
     private final ProductRepository repository;
     private final CategoryRepository categoryRepository;
     private final FinishRepository finishRepository;
+    private final BrandRepository brandRepository;
+    private final ImageStorage imageStorage;
 
     public ProductService(ProductRepository repository, CategoryRepository categoryRepository,
-                          FinishRepository finishRepository) {
+                          FinishRepository finishRepository, BrandRepository brandRepository,
+                          ImageStorage imageStorage) {
         this.repository = repository;
         this.categoryRepository = categoryRepository;
         this.finishRepository = finishRepository;
+        this.brandRepository = brandRepository;
+        this.imageStorage = imageStorage;
     }
 
     public List<ProductDto> search(Long categoryId, String q, boolean inStock) {
@@ -45,7 +55,7 @@ public class ProductService {
                 request.name(), request.description(), request.price(),
                 request.stock(), request.imageUrl(),
                 request.unit(), findCategory(request.categoryId()),
-                request.sku(), request.brand(), request.spec(), findFinish(request.finishId()),
+                request.sku(), findBrand(request.brandId()), request.spec(), findFinish(request.finishId()),
                 request.tag(), request.coverage(), request.care(), request.swatch(), request.specs());
         return ProductDto.from(repository.save(product));
     }
@@ -60,16 +70,37 @@ public class ProductService {
         product.update(request.name(), request.description(), request.price(),
                 request.stock(), request.imageUrl(),
                 request.unit(), findCategory(request.categoryId()),
-                request.sku(), request.brand(), request.spec(), findFinish(request.finishId()),
+                request.sku(), findBrand(request.brandId()), request.spec(), findFinish(request.finishId()),
                 request.tag(), request.coverage(), request.care(), request.swatch(), request.specs());
         return ProductDto.from(product);
     }
 
     public void delete(Long id) {
-        if (!repository.existsById(id)) {
-            throw new ProductNotFoundException(id);
-        }
-        repository.deleteById(id);
+        Product product = repository.findById(id)
+                .orElseThrow(() -> new ProductNotFoundException(id));
+        repository.delete(product);
+        imageStorage.delete(product.getImageUrl());
+    }
+
+    // the old file is deleted before the commit;
+    @Transactional
+    public ProductDto changeImage(Long id, MultipartFile file) {
+        Product product = repository.findById(id)
+                .orElseThrow(() -> new ProductNotFoundException(id));
+        String old = product.getImageUrl();
+        product.changeImage(imageStorage.store(file));
+        imageStorage.delete(old);
+        return ProductDto.from(product);
+    }
+
+    @Transactional
+    public ProductDto removeImage(Long id) {
+        Product product = repository.findById(id)
+                .orElseThrow(() -> new ProductNotFoundException(id));
+        String old = product.getImageUrl();
+        product.changeImage(null);
+        imageStorage.delete(old);
+        return ProductDto.from(product);
     }
 
     private Category findCategory(Long id) {
@@ -83,5 +114,13 @@ public class ProductService {
         }
         return finishRepository.findById(id)
                 .orElseThrow(() -> new FinishNotFoundException(id));
+    }
+
+    private Brand findBrand(Long id) {
+        if (id == null) {
+            return null;
+        }
+        return brandRepository.findById(id)
+                .orElseThrow(() -> new BrandNotFoundException(id));
     }
 }

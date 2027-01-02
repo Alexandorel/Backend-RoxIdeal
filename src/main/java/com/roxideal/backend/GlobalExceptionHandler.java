@@ -1,11 +1,16 @@
 package com.roxideal.backend;
 
 import com.roxideal.backend.cart.ProductUnavailableException;
+import com.roxideal.backend.brand.BrandInUseException;
+import com.roxideal.backend.brand.BrandNotFoundException;
+import com.roxideal.backend.brand.DuplicateBrandException;
 import com.roxideal.backend.category.CategoryInUseException;
 import com.roxideal.backend.category.CategoryNotFoundException;
 import com.roxideal.backend.category.DuplicateCategoryException;
 import com.roxideal.backend.finish.FinishNotFoundException;
+import com.roxideal.backend.image.InvalidImageException;
 import com.roxideal.backend.order.EmptyCartException;
+import com.roxideal.backend.order.InvalidStatusChangeException;
 import com.roxideal.backend.order.OrderNotFoundException;
 import com.roxideal.backend.product.DuplicateSkuException;
 import com.roxideal.backend.product.ProductNotFoundException;
@@ -49,6 +54,26 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
     }
 
+    @ExceptionHandler(BrandNotFoundException.class)
+    public ProblemDetail handleBrandNotFound(BrandNotFoundException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+    }
+
+    @ExceptionHandler(DuplicateBrandException.class)
+    public ProblemDetail handleDuplicateBrand(DuplicateBrandException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
+    @ExceptionHandler(BrandInUseException.class)
+    public ProblemDetail handleBrandInUse(BrandInUseException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
+    @ExceptionHandler(InvalidStatusChangeException.class)
+    public ProblemDetail handleInvalidStatusChange(InvalidStatusChangeException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
     @ExceptionHandler(FinishNotFoundException.class)
     public ProblemDetail handleFinishNotFound(FinishNotFoundException ex) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
@@ -67,6 +92,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(DuplicateSkuException.class)
     public ProblemDetail handleDuplicateSku(DuplicateSkuException ex) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
+    @ExceptionHandler(InvalidImageException.class)
+    public ProblemDetail handleInvalidImage(InvalidImageException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
     }
 
     @ExceptionHandler(CategoryInUseException.class)

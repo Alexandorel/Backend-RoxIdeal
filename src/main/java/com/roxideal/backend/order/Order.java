@@ -75,6 +75,13 @@ public class Order {
         total = total.add(item.getSubtotal());
     }
 
+    public void changeStatus(OrderStatus next) {
+        if (!status.canChangeTo(next)) {
+            throw new InvalidStatusChangeException(status, next);
+        }
+        status = next;
+    }
+
     public Long getId() {
         return id;
     }

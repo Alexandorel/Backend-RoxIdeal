@@ -1,5 +1,7 @@
 package com.roxideal.backend.product;
 
+import com.roxideal.backend.brand.Brand;
+import com.roxideal.backend.brand.BrandDto;
 import com.roxideal.backend.category.Category;
 import com.roxideal.backend.category.CategoryDto;
 import com.roxideal.backend.finish.Finish;
@@ -19,7 +21,7 @@ public record ProductDto(
         Unit unit,
         CategoryDto category,
         String sku,
-        String brand,
+        BrandDto brand,
         String spec,
         FinishDto finish,
         String tag,
@@ -31,6 +33,7 @@ public record ProductDto(
     public static ProductDto from(Product product) {
         Category category = product.getCategory();
         Finish finish = product.getFinish();
+        Brand brand = product.getBrand();
         return new ProductDto(
                 product.getId(),
                 product.getName(),
@@ -41,7 +44,7 @@ public record ProductDto(
                 product.getUnit(),
                 category == null ? null : CategoryDto.from(category),
                 product.getSku(),
-                product.getBrand(),
+                brand == null ? null : BrandDto.from(brand),
                 product.getSpec(),
                 finish == null ? null : FinishDto.from(finish),
                 product.getTag(),

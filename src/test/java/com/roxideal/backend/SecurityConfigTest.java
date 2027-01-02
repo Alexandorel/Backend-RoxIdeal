@@ -15,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
@@ -25,6 +26,7 @@ import java.time.Duration;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.cookie;
@@ -69,6 +71,14 @@ class SecurityConfigTest {
 
     Cookie authCookie() {
         return new Cookie("access_token", token());
+    }
+
+    // the default test user is ADMIN; this one checks what customers can't do
+    String customerToken() {
+        String email = "client-securitate@test.local";
+        userRepository.save(new User("Test", "Client", email, "0700000001",
+                passwordEncoder.encode(PASSWORD), Role.CUSTOMER));
+        return authService.login(new LoginRequest(email, PASSWORD), Duration.ofHours(1)).token();
     }
 
     static String loginJson(String email, String password) {
@@ -246,6 +256,36 @@ class SecurityConfigTest {
                 .andExpect(cookie().maxAge("access_token", 0));
     }
 
+    static final String BRAND_JSON = "{\"name\":\"Brand test\",\"slug\":\"brand-test\"}";
+
+    @Test
+    void brands_withoutToken_isPublic() throws Exception {
+        mockMvc.perform(get("/api/brands"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void createBrand_withoutToken_isUnauthorized() throws Exception {
+        mockMvc.perform(post("/api/brands").with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content(BRAND_JSON))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void createBrand_asCustomer_isForbidden() throws Exception {
+        mockMvc.perform(post("/api/brands").header(HttpHeaders.AUTHORIZATION, "Bearer " + customerToken())
+                        .contentType(MediaType.APPLICATION_JSON).content(BRAND_JSON))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void createBrand_asAdmin_isCreated() throws Exception {
+        mockMvc.perform(post("/api/brands").header(HttpHeaders.AUTHORIZATION, "Bearer " + token())
+                        .contentType(MediaType.APPLICATION_JSON).content(BRAND_JSON))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.slug").value("brand-test"));
+    }
+
     @Test
     void sixthLoginAttempt_isTooManyRequests() throws Exception {
         String body = loginJson("blocat@test.local", "gresit123");
@@ -257,5 +297,43 @@ class SecurityConfigTest {
         mockMvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isTooManyRequests())
                 .andExpect(header().exists(HttpHeaders.RETRY_AFTER));
+    }
+
+    @Test
+    void productImage_asCustomer_isForbidden() throws Exception {
+        mockMvc.perform(multipart(HttpMethod.PUT, MISSING_PRODUCT + "/image").file("file", new byte[]{1})
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + customerToken()))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void productImage_asAdmin_missingProduct_isNotFound() throws Exception {
+        mockMvc.perform(multipart(HttpMethod.PUT, MISSING_PRODUCT + "/image").file("file", new byte[]{1})
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token()))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void uploads_withoutToken_isPublic() throws Exception {
+        mockMvc.perform(get("/uploads/missing.jpg"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void adminOrders_withoutToken_isUnauthorized() throws Exception {
+        mockMvc.perform(get("/api/admin/orders"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void adminOrders_asCustomer_isForbidden() throws Exception {
+        mockMvc.perform(get("/api/admin/orders").header(HttpHeaders.AUTHORIZATION, "Bearer " + customerToken()))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void adminOrders_asAdmin_isOk() throws Exception {
+        mockMvc.perform(get("/api/admin/orders").header(HttpHeaders.AUTHORIZATION, "Bearer " + token()))
+                .andExpect(status().isOk());
     }
 }
