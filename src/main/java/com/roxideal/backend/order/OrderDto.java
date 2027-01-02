@@ -10,7 +10,8 @@ public record OrderDto(
         Instant createdAt,
         DeliveryDto delivery,
         List<OrderItemDto> items,
-        BigDecimal total) {
+        BigDecimal total,
+        PaymentMethod paymentMethod) {
 
     public static OrderDto from(Order order) {
         return new OrderDto(
@@ -19,6 +20,7 @@ public record OrderDto(
                 order.getCreatedAt(),
                 DeliveryDto.from(order.getDelivery()),
                 order.getItems().stream().map(OrderItemDto::from).toList(),
-                order.getTotal());
+                order.getTotal(),
+                order.getPaymentMethod());
     }
 }

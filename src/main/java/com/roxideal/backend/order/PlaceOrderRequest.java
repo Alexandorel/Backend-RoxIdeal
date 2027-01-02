@@ -29,12 +29,16 @@ public record PlaceOrderRequest(
         String postalCode,
 
         @Size(max = 500, message = "Observațiile pot avea maxim 500 de caractere")
-        String notes) {
+        String notes,
+
+        PaymentMethod paymentMethod) {
 
     public PlaceOrderRequest {
         phone = phone == null ? null : phone.replaceAll("[\\s.-]", "");
         postalCode = blankToNull(postalCode);
         notes = blankToNull(notes);
+        // optional: cash on delivery is the only method for now
+        paymentMethod = paymentMethod == null ? PaymentMethod.CASH_ON_DELIVERY : paymentMethod;
     }
 
     public DeliveryDetails toDelivery() {

@@ -12,7 +12,8 @@ public record AdminOrderDto(
         String customerEmail,
         DeliveryDto delivery,
         List<OrderItemDto> items,
-        BigDecimal total) {
+        BigDecimal total,
+        PaymentMethod paymentMethod) {
 
     public static AdminOrderDto from(Order order) {
         return new AdminOrderDto(
@@ -22,6 +23,7 @@ public record AdminOrderDto(
                 order.getUser().getEmail(),
                 DeliveryDto.from(order.getDelivery()),
                 order.getItems().stream().map(OrderItemDto::from).toList(),
-                order.getTotal());
+                order.getTotal(),
+                order.getPaymentMethod());
     }
 }

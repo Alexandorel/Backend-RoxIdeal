@@ -30,14 +30,14 @@ public class OrderService {
         this.userRepository = userRepository;
     }
 
-    public OrderDto placeFromCart(String email, DeliveryDetails delivery) {
+    public OrderDto placeFromCart(String email, DeliveryDetails delivery, PaymentMethod paymentMethod) {
         User user = user(email);
         List<CartItem> cart = cartItemRepository.findByUserIdOrderById(user.getId());
         if (cart.isEmpty()) {
             throw new EmptyCartException();
         }
 
-        Order order = new Order(user, delivery);
+        Order order = new Order(user, delivery, paymentMethod);
         for (CartItem item : cart) {
             Product product = item.getProduct();
             if (product.getPrice() == null) {

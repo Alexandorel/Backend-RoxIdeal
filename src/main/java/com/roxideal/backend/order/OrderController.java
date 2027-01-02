@@ -27,7 +27,7 @@ public class OrderController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public OrderDto place(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody PlaceOrderRequest request) {
-        return service.placeFromCart(jwt.getSubject(), request.toDelivery());
+        return service.placeFromCart(jwt.getSubject(), request.toDelivery(), request.paymentMethod());
     }
 
     @GetMapping

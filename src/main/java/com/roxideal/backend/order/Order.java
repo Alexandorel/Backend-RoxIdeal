@@ -50,6 +50,10 @@ public class Order {
     @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal total;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "payment_method", nullable = false, length = 20)
+    private PaymentMethod paymentMethod;
+
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
     private List<OrderItem> items = new ArrayList<>();
 
@@ -57,9 +61,10 @@ public class Order {
         // JPA
     }
 
-    public Order(User user, DeliveryDetails delivery) {
+    public Order(User user, DeliveryDetails delivery, PaymentMethod paymentMethod) {
         this.user = user;
         this.delivery = delivery;
+        this.paymentMethod = paymentMethod;
         this.status = OrderStatus.PLACED;
         this.total = BigDecimal.ZERO;
     }
@@ -104,6 +109,10 @@ public class Order {
 
     public BigDecimal getTotal() {
         return total;
+    }
+
+    public PaymentMethod getPaymentMethod() {
+        return paymentMethod;
     }
 
     public List<OrderItem> getItems() {
