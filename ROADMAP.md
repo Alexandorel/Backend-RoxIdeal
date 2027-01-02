@@ -3,7 +3,7 @@
 Listă de lucru pentru backend (`Backend-RoxIdeal`) și web (`RoxIdeal 2`).
 Bifează `[x]` când un punct e gata. Etichete: **[backend]**, **[web]**, **[android]**, **[decizie]** (trebuie hotărât înainte de cod).
 
-Ultima actualizare: 2027-01-02 (branduri, poze de produs, comenzi în admin).
+Ultima actualizare: 2027-01-02 (branduri, poze de produs, comenzi în admin, plata ramburs, date de contact).
 
 ---
 
@@ -40,7 +40,9 @@ Ultima actualizare: 2027-01-02 (branduri, poze de produs, comenzi în admin).
 
 - [ ] **[decizie]** Pragul de livrare gratuită (topbar-ul are încă `[PRAG]`), costul livrării, termenul estimat
 - [ ] **[backend]** Cost livrare calculat pe server, inclus în totalul comenzii
-- [ ] **[backend]** Plata ramburs (`OrderStatus` pregătit pentru plata cu card mai târziu)
+- [x] **[backend] [web]** Plata ramburs: `PaymentMethod` pe comandă (V11, comenzile vechi = ramburs), secțiunea „Plată” la checkout, metoda în „Comenzile mele” și „De încasat la livrare” în admin, cu teste (2027-01-02)
+- [ ] **[decizie]** Taxa de ramburs (de discutat cu clientul); dacă există: adăugată în totalul comenzii, pe server
+- [ ] **[decizie]** La curier se plătește doar numerar sau și cu cardul? (depinde de firma de curierat; abia apoi se scrie pe site)
 - [ ] **[backend] [web]** Date de facturare pe firmă (CUI, denumire, adresă), opțional la comandă
 - [ ] **[decizie]** Ridicare din showroom/depozit? (Hornbach oferă ridicare din magazin)
 
@@ -65,7 +67,9 @@ Ultima actualizare: 2027-01-02 (branduri, poze de produs, comenzi în admin).
 - [ ] **[web]** Banner de cookie-uri
 - [ ] **[web]** Link-uri ANPC (SAL) și SOL
 - [ ] **[web]** Pagina „Livrare și retur”
-- [ ] **[web]** Pagina „Contact” (acum `#contact`)
+- [x] **[web]** Datele de contact într-un singur loc (`src/contact.js`: telefon, email, adresă, program); footerul le folosește, cu link `tel:` și `mailto:` (2027-01-02)
+- [ ] **[web]** Footer: CUI și nr. Registrul Comerțului (acum `[CUI]`, `[NR. REG. COM.]`) → `COMPANY` în `src/contact.js`
+- [ ] **[web]** Pagina „Contact” (acum `#contact`), cu datele din `src/contact.js`
 - [ ] **[web]** Formularul de newsletter: funcțional sau scos (acum doar reîncarcă pagina)
 
 ## 5. Poze reale — 🔴 esențial
@@ -126,7 +130,7 @@ Ultima actualizare: 2027-01-02 (branduri, poze de produs, comenzi în admin).
 - [x] **[backend] [web]** Admin: comenzi (listă cu filtru, detalii, schimbare stare, anulare cu stoc pus la loc o singură dată) + card „comenzi noi” în dashboard, cu teste (2027-01-02)
 - [ ] **[web]** Admin: unitatea (m², buc.) la cantitate în detaliile comenzii
 - [ ] **[backend]** Admin: paginare la lista de comenzi (când sunt sute)
-- [ ] **[backend] [web]** Admin: ascundere produs în loc de ștergere (V11, coloana `active`)
+- [ ] **[backend] [web]** Admin: ascundere produs în loc de ștergere (V12, coloana `active`)
 - [x] **[backend] [web]** Admin: categorii (`/admin/categorii`, mesaje în română în `CategoryRequest`)
 - [x] **[backend] [web]** Branduri ca tabel separat (V9, V10): `/admin/branduri`, listă de alegere în formularul de produs, filtru după slug (`?brand=san-marco`) (2026-12-30)
 - [x] **[backend] [web]** Categorii după tip, brandul = producătorul (V8); filtru de brand în catalog (2026-12-29)
