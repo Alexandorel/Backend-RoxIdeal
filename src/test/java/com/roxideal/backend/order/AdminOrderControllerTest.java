@@ -18,12 +18,14 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -70,9 +72,13 @@ class AdminOrderControllerTest {
         orderRepository.saveAndFlush(order);
     }
 
+    static RequestPostProcessor admin() {
+        return jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN"));
+    }
+
     ResultActions changeStatus(String status) throws Exception {
         return mockMvc.perform(patch("/api/admin/orders/{id}/status", order.getId())
-                .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN")))
+                .with(admin())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"status\":\"%s\"}".formatted(status)));
     }
@@ -106,5 +112,36 @@ class AdminOrderControllerTest {
         changeStatus("abc").andExpect(status().isBadRequest());
 
         assertEquals(7, stock());
+    }
+
+    @Test
+    void list_returnsOnePageWithTotals() throws Exception {
+        long total = jdbc.queryForObject("select count(*) from orders", Long.class);
+
+        mockMvc.perform(get("/api/admin/orders").param("size", "1").with(admin()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(1))
+                .andExpect(jsonPath("$.content[0].id").value(order.getId()))   // newest first
+                .andExpect(jsonPath("$.content[0].items.length()").value(1))   // items loaded
+                .andExpect(jsonPath("$.page.totalElements").value(total))
+                .andExpect(jsonPath("$.page.totalPages").value(total));
+    }
+
+    @Test
+    void list_outOfLimits_isBadRequest() throws Exception {
+        mockMvc.perform(get("/api/admin/orders").param("size", "101").with(admin()))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(get("/api/admin/orders").param("page", "-1").with(admin()))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void counts_includeEveryStatus() throws Exception {
+        long placed = jdbc.queryForObject("select count(*) from orders where status = 'PLACED'", Long.class);
+
+        mockMvc.perform(get("/api/admin/orders/counts").with(admin()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.PLACED").value(placed))
+                .andExpect(jsonPath("$.CANCELLED").exists());   // present even with no cancelled orders
     }
 }

@@ -1,10 +1,13 @@
 package com.roxideal.backend.order;
 
 import com.roxideal.backend.product.ProductRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
+import java.util.EnumMap;
+import java.util.Map;
 
 @Service
 public class AdminOrderService {
@@ -18,8 +21,19 @@ public class AdminOrderService {
     }
 
     @Transactional(readOnly = true)
-    public List<AdminOrderDto> findAll(OrderStatus status) {
-        return repository.search(status).stream().map(AdminOrderDto::from).toList();
+    public Page<AdminOrderDto> findPage(OrderStatus status, int page, int size) {
+        return repository.search(status, PageRequest.of(page, size)).map(AdminOrderDto::from);
+    }
+
+    // every status, with 0 for the ones without orders
+    @Transactional(readOnly = true)
+    public Map<OrderStatus, Long> countByStatus() {
+        Map<OrderStatus, Long> counts = new EnumMap<>(OrderStatus.class);
+        for (OrderStatus status : OrderStatus.values()) {
+            counts.put(status, 0L);
+        }
+        repository.countByStatus().forEach(row -> counts.put(row.status(), row.count()));
+        return counts;
     }
 
     @Transactional(readOnly = true)

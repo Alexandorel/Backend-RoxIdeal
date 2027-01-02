@@ -1,6 +1,8 @@
 package com.roxideal.backend.order;
 
 import jakarta.persistence.LockModeType;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
@@ -19,11 +21,14 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     // filtering by owner
     Optional<Order> findByIdAndUserId(Long id, Long userId);
 
-    // admin list: items and customer in the same query (avoids N+1)
-    // ponytail: no paging; add Pageable once there are hundreds of orders
-    @EntityGraph(attributePaths = {"items", "user"})
-    @Query("select o from Order o where (:status is null or o.status = :status) order by o.createdAt desc")
-    List<Order> search(@Param("status") OrderStatus status);
+    // admin list, one page; the customer in the same query, the items in one extra query (@BatchSize)
+    @EntityGraph(attributePaths = "user")
+    @Query(value = "select o from Order o where (:status is null or o.status = :status) order by o.createdAt desc, o.id desc",
+           countQuery = "select count(o) from Order o where (:status is null or o.status = :status)")
+    Page<Order> search(@Param("status") OrderStatus status, Pageable pageable);
+
+    @Query("select new com.roxideal.backend.order.StatusCount(o.status, count(o)) from Order o group by o.status")
+    List<StatusCount> countByStatus();
 
     // row lock: a double click can't cancel twice and return the stock twice
     @Lock(LockModeType.PESSIMISTIC_WRITE)
