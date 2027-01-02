@@ -18,6 +18,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.BatchSize;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -78,6 +79,7 @@ public class Product {
     @CollectionTable(name = "product_specs", joinColumns = @JoinColumn(name = "product_id",
             foreignKey = @ForeignKey(name = "fk_product_specs_product")))
     @OrderColumn(name = "position")
+    @BatchSize(size = 50)
     private List<ProductSpec> specs = new ArrayList<>();
 
     protected Product() {
