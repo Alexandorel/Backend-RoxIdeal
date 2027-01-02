@@ -1,6 +1,7 @@
 package com.roxideal.backend.product;
 
 import com.roxideal.backend.brand.Brand;
+import com.roxideal.backend.brand.BrandDto;
 import com.roxideal.backend.brand.BrandNotFoundException;
 import com.roxideal.backend.brand.BrandRepository;
 import com.roxideal.backend.category.Category;
@@ -10,12 +11,16 @@ import com.roxideal.backend.finish.Finish;
 import com.roxideal.backend.finish.FinishNotFoundException;
 import com.roxideal.backend.finish.FinishRepository;
 import com.roxideal.backend.image.ImageStorage;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class ProductService {
@@ -39,6 +44,20 @@ public class ProductService {
     public List<ProductDto> search(Long categoryId, String q, boolean inStock) {
         String text = StringUtils.hasText(q) ? q.trim() : null;
         return repository.search(categoryId, text, inStock).stream().map(ProductDto::from).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public Page<ProductDto> findPage(ProductFilter filter, ProductSort sort, int page, int size) {
+        return repository.findAll(ProductSpecifications.matching(filter), PageRequest.of(page, size, sort.sort()))
+                .map(ProductDto::from);
+    }
+
+    @Transactional(readOnly = true)
+    public ProductFacets facets() {
+        Map<String, Long> categories = new LinkedHashMap<>();
+        repository.countByCategory().forEach(row -> categories.put(row.slug(), row.count()));
+        List<BrandDto> brands = repository.findBrandsInUse().stream().map(BrandDto::from).toList();
+        return new ProductFacets(repository.count(), categories, brands);
     }
 
     public ProductDto findById(Long id) {
