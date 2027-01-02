@@ -3,7 +3,7 @@
 Listă de lucru pentru backend (`Backend-RoxIdeal`) și web (`RoxIdeal 2`).
 Bifează `[x]` când un punct e gata. Etichete: **[backend]**, **[web]**, **[android]**, **[decizie]** (trebuie hotărât înainte de cod).
 
-Ultima actualizare: 2026-12-20 (după analiza comparativă cu Dedeman și Hornbach).
+Ultima actualizare: 2027-01-02 (branduri, poze de produs, comenzi în admin).
 
 ---
 
@@ -20,7 +20,7 @@ Ultima actualizare: 2026-12-20 (după analiza comparativă cu Dedeman și Hornba
 ## 0. Imediat
 
 - [x] PR `dev` → `main` cu coșul (PR #13)
-- [ ] Fix-ul Safari (`2b751b6`) e doar pe `dev`: intră în `main` la următorul PR
+- [ ] PR `dev` → `main`: fix-ul Safari (`2b751b6`), panoul de admin, branduri, poze, comenzi în admin
 
 ---
 
@@ -70,9 +70,12 @@ Ultima actualizare: 2026-12-20 (după analiza comparativă cu Dedeman și Hornba
 
 ## 5. Poze reale — 🔴 esențial
 
-- [ ] **[decizie]** Unde se țin pozele: în proiect (`static/`), pe disc sau într-un serviciu extern
-- [ ] **[backend]** Upload poze pentru admin; galerie (mai multe poze per produs)
-- [ ] **[web]** Afișare poze pe card și galerie pe pagina produsului (câmpul `imageUrl` există, dar nu e folosit)
+- [x] **[decizie]** Unde se țin pozele → **pe disc**, în folderul `uploads/` (`UPLOADS_DIR`), servite la `/uploads/...`
+- [x] **[backend]** Upload o poză per produs, doar admin (JPG/PNG/WEBP verificate după conținut, max 5 MB) + teste (2026-12-30)
+- [x] **[web]** Poza în formularul de admin (și la produs nou), pe card și pe pagina produsului (2026-12-30)
+- [ ] **[backend] [web]** Galerie: mai multe poze per produs
+- [ ] **[web]** Poza și în coș (pagina `/cos` și mini-coșul); serverul trimite deja `imageUrl`
+- [ ] Deploy: folderul `uploads/` păstrat între reporniri (volum / disc persistent)
 
 ## 6. Alegere rapidă a materialelor — 🟠
 
@@ -120,10 +123,12 @@ Ultima actualizare: 2026-12-20 (după analiza comparativă cu Dedeman și Hornba
 
 - [ ] **[web]** SEO: URL-uri cu nume (`/produs/riflaj-stejar-alb`), titlu/descriere per pagină, sitemap
 - [x] **[web]** Panou de administrare `/admin`: layout propriu, dashboard stoc, produse (listă, adăugare, modificare, ștergere) (2026-12-29)
-- [ ] **[backend] [web]** Admin: comenzi (listă, status, anulare cu stoc pus la loc) + carduri comenzi în dashboard
-- [ ] **[backend] [web]** Admin: ascundere produs în loc de ștergere (V8, coloana `active`)
+- [x] **[backend] [web]** Admin: comenzi (listă cu filtru, detalii, schimbare stare, anulare cu stoc pus la loc o singură dată) + card „comenzi noi” în dashboard, cu teste (2027-01-02)
+- [ ] **[web]** Admin: unitatea (m², buc.) la cantitate în detaliile comenzii
+- [ ] **[backend]** Admin: paginare la lista de comenzi (când sunt sute)
+- [ ] **[backend] [web]** Admin: ascundere produs în loc de ștergere (V11, coloana `active`)
 - [x] **[backend] [web]** Admin: categorii (`/admin/categorii`, mesaje în română în `CategoryRequest`)
-- [ ] **[web]** Admin: sugestii de brand în formularul de produs (`<datalist>`), contra „San Marco” / „SanMarco”
+- [x] **[backend] [web]** Branduri ca tabel separat (V9, V10): `/admin/branduri`, listă de alegere în formularul de produs, filtru după slug (`?brand=san-marco`) (2026-12-30)
 - [x] **[backend] [web]** Categorii după tip, brandul = producătorul (V8); filtru de brand în catalog (2026-12-29)
 - [ ] **[client]** Producătorii reali pentru riflaje și accesorii (9 produse fără brand; se completează din admin)
 - [ ] **[backend]** Plata cu cardul (Faza 6)
